@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEET UG 2026 Comparison Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 15px;
+            color: rgba(255,255,255,0.9);
+            font-weight: 500;
+        }
+
+        .date-selector {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .date-selector input {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-top: 4px solid;
+        }
+
+        .varun-card {
+            border-top-color: #3498db;
+        }
+
+        .kota-card {
+            border-top-color: #e74c3c;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .varun-card .card-title {
+            color: #3498db;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .kota-card .card-title {
+            color: #e74c3c;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card-badge {
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .editable-badge {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            box-shadow: 0 2px 4px rgba(46, 204, 113, 0.3);
+        }
+
+        .readonly-badge {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 4px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .subject-input {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .subject-input:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .subject-input h4 {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .subject-input input {
+            margin-bottom: 6px;
+        }
+
+        .readonly-value {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 600;
+            border-left: 3px solid #667eea;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .save-btn:active {
+            transform: translateY(0);
+        }
+
+        .clear-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(231, 76, 60, 0.4);
+        }
+
+        .clear-btn:active {
+            transform: translateY(0);
+        }
+
+        .comparison-section {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            border-top: 4px solid #f39c12;
+        }
+
+        .comparison-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 24px;
+            text-align: center;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .comparison-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .comparison-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .comparison-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .comparison-item.critical {
+            border-left-color: #e74c3c;
+            background: linear-gradient(135deg, #fef5f5, #fdeaea);
+        }
+
+        .comparison-item.behind {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, #fef9f5, #fdf5ea);
+        }
+
+        .comparison-item.ontrack {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, #f5fef8, #eafaf1);
+        }
+
+        .comparison-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .comparison-values {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .comparison-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .badge-critical {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .badge-behind {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .badge-ontrack {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .action-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            font-style: italic;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .day-type-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .typical-day {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .low-energy {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .high-energy {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>NEET UG 2026 Daily Comparison Dashboard</h1>
+        <p>Fact-based progress tracking | Consistency beats talent</p>
+    </div>
+
+    <div class="date-selector">
+        <input type="date" id="selectedDate" />
+    </div>
+
+    <div class="dashboard">
+        <!-- VARUN'S CARD -->
+        <div class="card varun-card">
+            <div class="card-header">
+                <span class="card-title">VARUN (Your Log)</span>
+                <span class="card-badge editable-badge">EDITABLE</span>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Basic Metrics</div>
+                <div class="input-group">
+                    <label>Wake-up Time</label>
+                    <input type="time" id="varun-wakeup" />
+                </div>
+                <div class="input-group">
+                    <label>Sleep Time</label>
+                    <input type="time" id="varun-sleep" />
+                </div>
+                <div class="input-group">
+                    <label>Lecture Hours (Coaching/Online)</label>
+                    <input type="number" id="varun-lecture-hours" step="0.5" min="0" max="12" />
+                </div>
+                <div class="input-group">
+                    <label>Self-Study Hours</label>
+                    <input type="number" id="varun-self-study-hours" step="0.5" min="0" max="18" />
+                </div>
+                <div class="input-group">
+                    <label>Total Study Hours (Auto-calculated)</label>
+                    <input type="number" id="varun-study-hours" step="0.5" min="0" max="24" readonly style="background:#e9ecef;" />
+                </div>
+                <div class="input-group">
+                    <label>Phone Usage (hours)</label>
+                    <input type="number" id="varun-phone" step="0.5" min="0" max="24" />
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Subject-wise Input</div>
+                <div class="subjects-grid">
+                    <div class="subject-input">
+                        <h4>Physics</h4>
+                        <input type="number" placeholder="Hours" id="varun-physics-hours" step="0.5" min="0" />
+                        <input type="number" placeholder="MCQs" id="varun-physics-mcqs" min="0" />
+                        <label><input type="checkbox" id="varun-physics-revision" /> Revision Done</label>
+                    </div>
+                    <div class="subject-input">
+                        <h4>Physical Chemistry</h4>
+                        <input type="number" placeholder="Hours" id="varun-phychem-hours" step="0.5" min="0" />
+                        <input type="number" placeholder="MCQs" id="varun-phychem-mcqs" min="0" />
+                        <label><input type="checkbox" id="varun-phychem-revision" /> Revision Done</label>
+                    </div>
+                    <div class="subject-input">
+                        <h4>Inorganic Chemistry</h4>
+                        <input type="number" placeholder="Hours" id="varun-inorg-hours" step="0.5" min="0" />
+                        <input type="number" placeholder="MCQs" id="varun-inorg-mcqs" min="0" />
+                        <label><input type="checkbox" id="varun-inorg-revision" /> Revision Done</label>
+                    </div>
+                    <div class="subject-input">
+                        <h4>Organic Chemistry</h4>
+                        <input type="number" placeholder="Hours" id="varun-org-hours" step="0.5" min="0" />
+                        <input type="number" placeholder="MCQs" id="varun-org-mcqs" min="0" />
+                        <label><input type="checkbox" id="varun-org-revision" /> Revision Done</label>
+                    </div>
+                    <div class="subject-input">
+                        <h4>Botany</h4>
+                        <input type="number" placeholder="Hours" id="varun-botany-hours" step="0.5" min="0" />
+                        <input type="number" placeholder="MCQs" id="varun-botany-mcqs" min="0" />
+                        <label><input type="checkbox" id="varun-botany-revision" /> Revision Done</label>
+                    </div>
+                    <div class="subject-input">
+                        <h4>Zoology</h4>
+                        <input type="number" placeholder="Hours" id="varun-zoology-hours" step="0.5" min="0" />
+                        <input type="number" placeholder="MCQs" id="varun-zoology-mcqs" min="0" />
+                        <label><input type="checkbox" id="varun-zoology-revision" /> Revision Done</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="input-group">
+                    <label><input type="checkbox" id="varun-test" /> Test Given Today?</label>
+                </div>
+                <div class="input-group">
+                    <label>Notes / Remarks</label>
+                    <textarea id="varun-notes" placeholder="Optional daily notes..."></textarea>
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveVarunLog()">Save Today's Log</button>
+            <button class="clear-btn" onclick="clearTodayLog()">Clear Today's Log</button>
+        </div>
+
+        <!-- KOTA STUDENT CARD -->
+        <div class="card kota-card">
+            <div class="card-header">
+                <span class="card-title">KOTA STUDENT (Benchmark)</span>
+                <span class="card-badge readonly-badge">READ-ONLY</span>
+            </div>
+
+            <div id="kota-content"></div>
+        </div>
+    </div>
+
+    <!-- COMPARISON SECTION -->
+    <div class="comparison-section">
+        <div class="comparison-title">Gap Analysis & Action Points</div>
+        <div class="comparison-grid" id="comparison-grid"></div>
+    </div>
+
+    <script>
+        // Set today's date
+        document.getElementById('selectedDate').valueAsDate = new Date();
+
+        // Kota student behavior patterns
+        const kotaPatterns = {
+            typical: {
+                type: 'Typical Day',
+                wakeup: '04:15',
+                sleep: '22:30',
+                lectureHours: 6,
+                selfStudyHours: 8,
+                studyHours: 14,
+                phoneUsage: 0.5,
+                subjects: {
+                    physics: { hours: 2, mcqs: 140, revision: true, revisionHours: 1.5 },
+                    phychem: { hours: 1.5, mcqs: 130, revision: true, revisionHours: 1 },
+                    inorg: { hours: 1.5, mcqs: 120, revision: true, revisionHours: 1 },
+                    org: { hours: 2, mcqs: 145, revision: true, revisionHours: 2 },
+                    botany: { hours: 2, mcqs: 150, revision: true, revisionHours: 1.5 },
+                    zoology: { hours: 2, mcqs: 155, revision: true, revisionHours: 2.5 }
+                },
+                test: false
+            },
+            lowEnergy: {
+                type: 'Low-Energy Day',
+                wakeup: '04:30',
+                sleep: '23:15',
+                lectureHours: 6,
+                selfStudyHours: 7,
+                studyHours: 13,
+                phoneUsage: 1,
+                subjects: {
+                    physics: { hours: 1.5, mcqs: 110, revision: true, revisionHours: 0.5 },
+                    phychem: { hours: 1.5, mcqs: 105, revision: false, revisionHours: 0.5 },
+                    inorg: { hours: 1, mcqs: 100, revision: true, revisionHours: 1 },
+                    org: { hours: 1.5, mcqs: 110, revision: false, revisionHours: 0.5 },
+                    botany: { hours: 2, mcqs: 120, revision: true, revisionHours: 1.5 },
+                    zoology: { hours: 2, mcqs: 125, revision: true, revisionHours: 2 }
+                },
+                test: false
+            },
+            highEnergy: {
+                type: 'High-Energy Day',
+                wakeup: '04:00',
+                sleep: '22:00',
+                lectureHours: 7.5,
+                selfStudyHours: 8.5,
+                studyHours: 16,
+                phoneUsage: 0.25,
+                subjects: {
+                    physics: { hours: 2.5, mcqs: 180, revision: true, revisionHours: 2 },
+                    phychem: { hours: 2, mcqs: 170, revision: true, revisionHours: 2.5 },
+                    inorg: { hours: 1.5, mcqs: 150, revision: true, revisionHours: 1.5 },
+                    org: { hours: 2, mcqs: 190, revision: true, revisionHours: 2.5 },
+                    botany: { hours: 2, mcqs: 185, revision: true, revisionHours: 2 },
+                    zoology: { hours: 2.5, mcqs: 200, revision: true, revisionHours: 3 }
+                },
+                test: false
+            }
+        };
+
+        // Generate day pattern (realistic variation)
+        function getKotaDayPattern(date) {
+            const day = date.getDate();
+            // Create realistic distribution: 70% typical, 20% low, 10% high
+            const mod = day % 10;
+            if (mod === 1 || mod === 6) return kotaPatterns.lowEnergy;
+            if (mod === 8) return kotaPatterns.highEnergy;
+            return kotaPatterns.typical;
+        }
+
+        function renderKotaCard() {
+            const date = new Date(document.getElementById('selectedDate').value);
+            const pattern = getKotaDayPattern(date);
+            
+            const badgeClass = pattern.type === 'Typical Day' ? 'typical-day' : 
+                               pattern.type === 'Low-Energy Day' ? 'low-energy' : 'high-energy';
+
+            const html = `
+                <div class="section">
+                    <div class="section-title">Day Type <span class="day-type-badge ${badgeClass}">${pattern.type}</span></div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Basic Metrics</div>
+                    <div class="readonly-value">Wake-up: ${pattern.wakeup}</div>
+                    <div class="readonly-value">Sleep: ${pattern.sleep}</div>
+                    <div class="readonly-value">Offline Coaching Lectures: ${pattern.lectureHours} hours</div>
+                    <div class="readonly-value">Self-Study: ${pattern.selfStudyHours} hours</div>
+                    <div class="readonly-value">Total Study: ${pattern.studyHours} hours</div>
+                    <div class="readonly-value">Phone Usage: ${pattern.phoneUsage} hours</div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Subject-wise Performance</div>
+                    <div class="subjects-grid">
+                        ${Object.entries(pattern.subjects).map(([key, data]) => {
+                            const names = {
+                                physics: 'Physics',
+                                phychem: 'Physical Chemistry',
+                                inorg: 'Inorganic Chemistry',
+                                org: 'Organic Chemistry',
+                                botany: 'Botany',
+                                zoology: 'Zoology'
+                            };
+                            return `
+                                <div class="subject-input">
+                                    <h4>${names[key]}</h4>
+                                    <div class="readonly-value">Hours: ${data.hours}</div>
+                                    <div class="readonly-value">MCQs: ${data.mcqs}</div>
+                                    <div class="readonly-value">Revision: ${data.revision ? `Yes (${data.revisionHours}h)` : 'No'}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="readonly-value">Test Today: ${pattern.test ? 'Yes' : 'No'}</div>
+                </div>
+            `;
+            
+            document.getElementById('kota-content').innerHTML = html;
+            generateComparison();
+        }
+
+        function saveVarunLog() {
+            const date = document.getElementById('selectedDate').value;
+            const lectureHours = parseFloat(document.getElementById('varun-lecture-hours').value) || 0;
+            const selfStudyHours = parseFloat(document.getElementById('varun-self-study-hours').value) || 0;
+            
+            const log = {
+                wakeup: document.getElementById('varun-wakeup').value,
+                sleep: document.getElementById('varun-sleep').value,
+                lectureHours: lectureHours,
+                selfStudyHours: selfStudyHours,
+                studyHours: lectureHours + selfStudyHours,
+                phoneUsage: parseFloat(document.getElementById('varun-phone').value) || 0,
+                subjects: {
+                    physics: {
+                        hours: parseFloat(document.getElementById('varun-physics-hours').value) || 0,
+                        mcqs: parseInt(document.getElementById('varun-physics-mcqs').value) || 0,
+                        revision: document.getElementById('varun-physics-revision').checked
+                    },
+                    phychem: {
+                        hours: parseFloat(document.getElementById('varun-phychem-hours').value) || 0,
+                        mcqs: parseInt(document.getElementById('varun-phychem-mcqs').value) || 0,
+                        revision: document.getElementById('varun-phychem-revision').checked
+                    },
+                    inorg: {
+                        hours: parseFloat(document.getElementById('varun-inorg-hours').value) || 0,
+                        mcqs: parseInt(document.getElementById('varun-inorg-mcqs').value) || 0,
+                        revision: document.getElementById('varun-inorg-revision').checked
+                    },
+                    org: {
+                        hours: parseFloat(document.getElementById('varun-org-hours').value) || 0,
+                        mcqs: parseInt(document.getElementById('varun-org-mcqs').value) || 0,
+                        revision: document.getElementById('varun-org-revision').checked
+                    },
+                    botany: {
+                        hours: parseFloat(document.getElementById('varun-botany-hours').value) || 0,
+                        mcqs: parseInt(document.getElementById('varun-botany-mcqs').value) || 0,
+                        revision: document.getElementById('varun-botany-revision').checked
+                    },
+                    zoology: {
+                        hours: parseFloat(document.getElementById('varun-zoology-hours').value) || 0,
+                        mcqs: parseInt(document.getElementById('varun-zoology-mcqs').value) || 0,
+                        revision: document.getElementById('varun-zoology-revision').checked
+                    }
+                },
+                test: document.getElementById('varun-test').checked,
+                notes: document.getElementById('varun-notes').value
+            };
+
+            const logs = JSON.parse(localStorage.getItem('varunLogs') || '{}');
+            logs[date] = log;
+            localStorage.setItem('varunLogs', JSON.stringify(logs));
+            
+            alert('Log saved successfully!');
+            generateComparison();
+        }
+
+        function loadVarunLog() {
+            const date = document.getElementById('selectedDate').value;
+            const logs = JSON.parse(localStorage.getItem('varunLogs') || '{}');
+            const log = logs[date];
+
+            if (log) {
+                document.getElementById('varun-wakeup').value = log.wakeup || '';
+                document.getElementById('varun-sleep').value = log.sleep || '';
+                document.getElementById('varun-lecture-hours').value = log.lectureHours || '';
+                document.getElementById('varun-self-study-hours').value = log.selfStudyHours || '';
+                document.getElementById('varun-study-hours').value = log.studyHours || '';
+                document.getElementById('varun-phone').value = log.phoneUsage || '';
+                
+                Object.keys(log.subjects).forEach(subject => {
+                    document.getElementById(`varun-${subject}-hours`).value = log.subjects[subject].hours || '';
+                    document.getElementById(`varun-${subject}-mcqs`).value = log.subjects[subject].mcqs || '';
+                    document.getElementById(`varun-${subject}-revision`).checked = log.subjects[subject].revision;
+                });
+
+                document.getElementById('varun-test').checked = log.test;
+                document.getElementById('varun-notes').value = log.notes || '';
+            } else {
+                // Clear form
+                clearForm();
+            }
+            
+            generateComparison();
+        }
+
+        function clearForm() {
+            document.querySelectorAll('input[type="time"], input[type="number"]:not([readonly]), textarea').forEach(el => el.value = '');
+            document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+        }
+
+        function clearTodayLog() {
+            if (confirm('Are you sure you want to clear today\'s log? This action cannot be undone.')) {
+                const date = document.getElementById('selectedDate').value;
+                const logs = JSON.parse(localStorage.getItem('varunLogs') || '{}');
+                delete logs[date];
+                localStorage.setItem('varunLogs', JSON.stringify(logs));
+                
+                clearForm();
+                generateComparison();
+                alert('Today\'s log cleared successfully!');
+            }
+        }
+
+        function generateComparison() {
+            const date = new Date(document.getElementById('selectedDate').value);
+            const kotaPattern = getKotaDayPattern(date);
+            
+            const logs = JSON.parse(localStorage.getItem('varunLogs') || '{}');
+            const varunLog = logs[document.getElementById('selectedDate').value];
+
+            if (!varunLog) {
+                document.getElementById('comparison-grid').innerHTML = '<p style="text-align:center;color:#7f8c8d;">Save your log to see comparison</p>';
+                return;
+            }
+
+            const comparisons = [];
+
+            // Lecture hours
+            const lectureDiff = varunLog.lectureHours - kotaPattern.lectureHours;
+            comparisons.push({
+                label: 'Lecture Hours',
+                varun: varunLog.lectureHours,
+                kota: kotaPattern.lectureHours,
+                diff: lectureDiff,
+                status: lectureDiff >= -1 ? 'ontrack' : lectureDiff >= -2 ? 'behind' : 'critical',
+                action: lectureDiff < -1 ? `Watch ${Math.abs(Math.ceil(lectureDiff))} more hours of lectures` : null
+            });
+
+            // Self-study hours
+            const selfStudyDiff = varunLog.selfStudyHours - kotaPattern.selfStudyHours;
+            comparisons.push({
+                label: 'Self-Study Hours',
+                varun: varunLog.selfStudyHours,
+                kota: kotaPattern.selfStudyHours,
+                diff: selfStudyDiff,
+                status: selfStudyDiff >= -1 ? 'ontrack' : selfStudyDiff >= -2 ? 'behind' : 'critical',
+                action: selfStudyDiff < -1 ? `Add ${Math.abs(Math.ceil(selfStudyDiff))} hours of self-study tomorrow` : null
+            });
+
+            // Total study hours
+            const studyDiff = varunLog.studyHours - kotaPattern.studyHours;
+            comparisons.push({
+                label: 'Total Study Hours',
+                varun: varunLog.studyHours,
+                kota: kotaPattern.studyHours,
+                diff: studyDiff,
+                status: studyDiff >= -1 ? 'ontrack' : studyDiff >= -2 ? 'behind' : 'critical',
+                action: studyDiff < -1 ? `Add ${Math.abs(Math.ceil(studyDiff))} total hours tomorrow` : null
+            });
+
+            // Subject comparisons
+            const subjectNames = {
+                physics: 'Physics',
+                phychem: 'Physical Chemistry',
+                inorg: 'Inorganic Chemistry',
+                org: 'Organic Chemistry',
+                botany: 'Botany',
+                zoology: 'Zoology'
+            };
+
+            Object.keys(subjectNames).forEach(key => {
+                const mcqDiff = varunLog.subjects[key].mcqs - kotaPattern.subjects[key].mcqs;
+                comparisons.push({
+                    label: `${subjectNames[key]} MCQs`,
+                    varun: varunLog.subjects[key].mcqs,
+                    kota: kotaPattern.subjects[key].mcqs,
+                    diff: mcqDiff,
+                    status: mcqDiff >= -20 ? 'ontrack' : mcqDiff >= -50 ? 'behind' : 'critical',
+                    action: mcqDiff < -20 ? `Add ${Math.abs(mcqDiff)} MCQs tomorrow` : null
+                });
+            });
+
+            const html = comparisons.map(comp => {
+                const statusText = comp.status === 'ontrack' ? '✅ On Track' : 
+                                   comp.status === 'behind' ? '⚠️ Behind' : '❌ Critical Gap';
+                const badgeClass = comp.status === 'ontrack' ? 'badge-ontrack' : 
+                                   comp.status === 'behind' ? 'badge-behind' : 'badge-critical';
+
+                return `
+                    <div class="comparison-item ${comp.status}">
+                        <div>
+                            <div class="comparison-label">${comp.label}</div>
+                            <div class="comparison-values">Varun: ${comp.varun} | Kota: ${comp.kota} | Gap: ${comp.diff > 0 ? '+' : ''}${comp.diff}</div>
+                            ${comp.action ? `<div class="action-text">${comp.action}</div>` : ''}
+                        </div>
+                        <span class="comparison-badge ${badgeClass}">${statusText}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('comparison-grid').innerHTML = html;
+        }
+
+        // Event listeners
+        document.getElementById('selectedDate').addEventListener('change', () => {
+            renderKotaCard();
+            loadVarunLog();
+        });
+
+        // Auto-calculate total study hours
+        document.getElementById('varun-lecture-hours').addEventListener('input', updateTotalHours);
+        document.getElementById('varun-self-study-hours').addEventListener('input', updateTotalHours);
+
+        function updateTotalHours() {
+            const lectureHours = parseFloat(document.getElementById('varun-lecture-hours').value) || 0;
+            const selfStudyHours = parseFloat(document.getElementById('varun-self-study-hours').value) || 0;
+            document.getElementById('varun-study-hours').value = lectureHours + selfStudyHours;
+        }
+
+        // Initialize
+        renderKotaCard();
+        loadVarunLog();
+    </script>
+</body>
+</html>

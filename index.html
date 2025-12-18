@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEET UG 2026 Comparison Dashboard</title>
+    <title>NEET UG 2026 Realtime Dashboard</title>
     <style>
         * {
             margin: 0;
@@ -21,7 +21,7 @@
 
         .header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             color: white;
         }
 
@@ -33,15 +33,24 @@
             text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
         }
 
-        .header p {
-            font-size: 15px;
+        .live-clock {
+            font-size: 48px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            margin: 10px 0;
+            letter-spacing: 2px;
+        }
+
+        .date-display {
+            font-size: 18px;
             color: rgba(255,255,255,0.9);
             font-weight: 500;
         }
 
         .date-selector {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
 
         .date-selector input {
@@ -94,7 +103,6 @@
         }
 
         .varun-card .card-title {
-            color: #3498db;
             background: linear-gradient(135deg, #3498db, #2980b9);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -102,7 +110,6 @@
         }
 
         .kota-card .card-title {
-            color: #e74c3c;
             background: linear-gradient(135deg, #e74c3c, #c0392b);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -124,10 +131,16 @@
             box-shadow: 0 2px 4px rgba(46, 204, 113, 0.3);
         }
 
-        .readonly-badge {
+        .live-badge {
             background: linear-gradient(135deg, #e74c3c, #c0392b);
             color: white;
             box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
         }
 
         .section {
@@ -215,17 +228,6 @@
             margin-bottom: 6px;
         }
 
-        .readonly-value {
-            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 13px;
-            color: #2c3e50;
-            margin-bottom: 8px;
-            font-weight: 600;
-            border-left: 3px solid #667eea;
-        }
-
         .save-btn {
             width: 100%;
             padding: 14px;
@@ -246,10 +248,6 @@
         .save-btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
-        }
-
-        .save-btn:active {
-            transform: translateY(0);
         }
 
         .clear-btn {
@@ -274,8 +272,112 @@
             box-shadow: 0 6px 12px rgba(231, 76, 60, 0.4);
         }
 
-        .clear-btn:active {
-            transform: translateY(0);
+        /* Kota Student Schedule */
+        .schedule-block {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ccc;
+            position: relative;
+        }
+
+        .schedule-block.completed {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, #eafaf1, #d5f4e6);
+        }
+
+        .schedule-block.active {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, #fef9f5, #fdf5ea);
+            animation: activeGlow 2s infinite;
+        }
+
+        .schedule-block.pending {
+            border-left-color: #95a5a6;
+            opacity: 0.6;
+        }
+
+        @keyframes activeGlow {
+            0%, 100% { box-shadow: 0 0 0px rgba(243, 156, 18, 0); }
+            50% { box-shadow: 0 0 20px rgba(243, 156, 18, 0.4); }
+        }
+
+        .schedule-time {
+            font-size: 12px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+
+        .schedule-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .schedule-details {
+            font-size: 12px;
+            color: #555;
+        }
+
+        .schedule-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background: #27ae60;
+            color: white;
+        }
+
+        .status-active {
+            background: #f39c12;
+            color: white;
+        }
+
+        .status-pending {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .progress-summary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .progress-summary h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            opacity: 0.9;
         }
 
         .comparison-section {
@@ -384,39 +486,13 @@
                 grid-template-columns: 1fr;
             }
         }
-
-        .day-type-badge {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            margin-left: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .typical-day {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-            color: white;
-        }
-
-        .low-energy {
-            background: linear-gradient(135deg, #f39c12, #e67e22);
-            color: white;
-        }
-
-        .high-energy {
-            background: linear-gradient(135deg, #2ecc71, #27ae60);
-            color: white;
-        }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>NEET UG 2026 Daily Comparison Dashboard</h1>
-        <p>Fact-based progress tracking | Consistency beats talent</p>
+        <h1>NEET UG 2026 Realtime Dashboard</h1>
+        <div class="live-clock" id="liveClock">00:00:00</div>
+        <p class="date-display" id="dateDisplay">Loading...</p>
     </div>
 
     <div class="date-selector">
@@ -438,15 +514,15 @@
                     <input type="time" id="varun-wakeup" />
                 </div>
                 <div class="input-group">
-                    <label>Sleep Time</label>
+                    <label>Sleep Time (Tonight)</label>
                     <input type="time" id="varun-sleep" />
                 </div>
                 <div class="input-group">
-                    <label>Lecture Hours (Coaching/Online)</label>
+                    <label>Lecture Hours (So Far)</label>
                     <input type="number" id="varun-lecture-hours" step="0.5" min="0" max="12" />
                 </div>
                 <div class="input-group">
-                    <label>Self-Study Hours</label>
+                    <label>Self-Study Hours (So Far)</label>
                     <input type="number" id="varun-self-study-hours" step="0.5" min="0" max="18" />
                 </div>
                 <div class="input-group">
@@ -511,18 +587,26 @@
                 </div>
             </div>
 
-            <button class="save-btn" onclick="saveVarunLog()">Save Today's Log</button>
+            <button class="save-btn" onclick="saveVarunLog()">Save Progress</button>
             <button class="clear-btn" onclick="clearTodayLog()">Clear Today's Log</button>
         </div>
 
         <!-- KOTA STUDENT CARD -->
         <div class="card kota-card">
             <div class="card-header">
-                <span class="card-title">KOTA STUDENT (Benchmark)</span>
-                <span class="card-badge readonly-badge">READ-ONLY</span>
+                <span class="card-title">KOTA STUDENT (Live)</span>
+                <span class="card-badge live-badge">● LIVE</span>
             </div>
 
-            <div id="kota-content"></div>
+            <div class="progress-summary">
+                <h3>Day Progress</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="dayProgress"></div>
+                </div>
+                <div class="progress-text" id="progressText">Loading...</div>
+            </div>
+
+            <div id="kota-schedule"></div>
         </div>
     </div>
 
@@ -533,130 +617,132 @@
     </div>
 
     <script>
-        // Set today's date
-        document.getElementById('selectedDate').valueAsDate = new Date();
+        // Kota student daily schedule (realistic timing)
+        const kotaSchedule = [
+            { time: '04:00', endTime: '04:15', title: 'Wake Up', type: 'routine', lectureHours: 0, selfStudyHours: 0, subjects: {} },
+            { time: '04:15', endTime: '05:30', title: 'Morning Self-Study', type: 'selfstudy', lectureHours: 0, selfStudyHours: 1.25, subjects: { physics: { hours: 0.6, mcqs: 25, revision: true, revisionHours: 0.5 }, phychem: { hours: 0.65, mcqs: 20, revision: false, revisionHours: 0 } } },
+            { time: '05:30', endTime: '06:00', title: 'Morning Routine', type: 'routine', lectureHours: 0, selfStudyHours: 0, subjects: {} },
+            { time: '06:00', endTime: '08:00', title: 'Physics Lecture', type: 'lecture', lectureHours: 2, selfStudyHours: 0, subjects: {} },
+            { time: '08:00', endTime: '09:00', title: 'Physics DPP + Quick Revision', type: 'selfstudy', lectureHours: 0, selfStudyHours: 1, subjects: { physics: { hours: 1, mcqs: 50, revision: true, revisionHours: 0.5 } } },
+            { time: '09:00', endTime: '09:30', title: 'Breakfast Break', type: 'break', lectureHours: 0, selfStudyHours: 0, subjects: {} },
+            { time: '09:30', endTime: '11:30', title: 'Chemistry Lecture', type: 'lecture', lectureHours: 2, selfStudyHours: 0, subjects: {} },
+            { time: '11:30', endTime: '12:45', title: 'Chemistry DPP (Phys + Org)', type: 'selfstudy', lectureHours: 0, selfStudyHours: 1.25, subjects: { phychem: { hours: 0.6, mcqs: 45, revision: false, revisionHours: 0 }, org: { hours: 0.65, mcqs: 50, revision: true, revisionHours: 0.5 } } },
+            { time: '12:45', endTime: '13:30', title: 'Lunch Break', type: 'break', lectureHours: 0, selfStudyHours: 0, subjects: {} },
+            { time: '13:30', endTime: '15:30', title: 'Biology Lecture', type: 'lecture', lectureHours: 2, selfStudyHours: 0, subjects: {} },
+            { time: '15:30', endTime: '17:00', title: 'Biology DPP + Revision', type: 'selfstudy', lectureHours: 0, selfStudyHours: 1.5, subjects: { botany: { hours: 0.75, mcqs: 60, revision: true, revisionHours: 0.75 }, zoology: { hours: 0.75, mcqs: 65, revision: true, revisionHours: 0.75 } } },
+            { time: '17:00', endTime: '17:30', title: 'Evening Snack + Rest', type: 'break', lectureHours: 0, selfStudyHours: 0, subjects: {} },
+            { time: '17:30', endTime: '19:30', title: 'Focused Self-Study Session', type: 'selfstudy', lectureHours: 0, selfStudyHours: 2, subjects: { physics: { hours: 0.4, mcqs: 40, revision: true, revisionHours: 0.5 }, inorg: { hours: 0.7, mcqs: 55, revision: true, revisionHours: 0.5 }, org: { hours: 0.9, mcqs: 55, revision: true, revisionHours: 1 } } },
+            { time: '19:30', endTime: '20:15', title: 'Dinner Break', type: 'break', lectureHours: 0, selfStudyHours: 0, subjects: {} },
+            { time: '20:15', endTime: '22:00', title: 'Night Revision + Weak Topics', type: 'selfstudy', lectureHours: 0, selfStudyHours: 1.75, subjects: { phychem: { hours: 0.25, mcqs: 25, revision: true, revisionHours: 0.5 }, inorg: { hours: 0.3, mcqs: 25, revision: true, revisionHours: 0.5 }, botany: { hours: 0.5, mcqs: 40, revision: true, revisionHours: 0.75 }, zoology: { hours: 0.7, mcqs: 45, revision: true, revisionHours: 1.5 } } },
+            { time: '22:00', endTime: '22:30', title: 'Night Routine', type: 'routine', lectureHours: 0, selfStudyHours: 0, subjects: {} },
+            { time: '22:30', endTime: '04:00', title: 'Sleep', type: 'sleep', lectureHours: 0, selfStudyHours: 0, subjects: {} }
+        ];
 
-        // Kota student behavior patterns
-        const kotaPatterns = {
-            typical: {
-                type: 'Typical Day',
-                wakeup: '04:15',
-                sleep: '22:30',
-                lectureHours: 6,
-                selfStudyHours: 8,
-                studyHours: 14,
-                phoneUsage: 0.5,
-                subjects: {
-                    physics: { hours: 2, mcqs: 140, revision: true, revisionHours: 1.5 },
-                    phychem: { hours: 1.5, mcqs: 130, revision: true, revisionHours: 1 },
-                    inorg: { hours: 1.5, mcqs: 120, revision: true, revisionHours: 1 },
-                    org: { hours: 2, mcqs: 145, revision: true, revisionHours: 2 },
-                    botany: { hours: 2, mcqs: 150, revision: true, revisionHours: 1.5 },
-                    zoology: { hours: 2, mcqs: 155, revision: true, revisionHours: 2.5 }
-                },
-                test: false
-            },
-            lowEnergy: {
-                type: 'Low-Energy Day',
-                wakeup: '04:30',
-                sleep: '23:15',
-                lectureHours: 6,
-                selfStudyHours: 7,
-                studyHours: 13,
-                phoneUsage: 1,
-                subjects: {
-                    physics: { hours: 1.5, mcqs: 110, revision: true, revisionHours: 0.5 },
-                    phychem: { hours: 1.5, mcqs: 105, revision: false, revisionHours: 0.5 },
-                    inorg: { hours: 1, mcqs: 100, revision: true, revisionHours: 1 },
-                    org: { hours: 1.5, mcqs: 110, revision: false, revisionHours: 0.5 },
-                    botany: { hours: 2, mcqs: 120, revision: true, revisionHours: 1.5 },
-                    zoology: { hours: 2, mcqs: 125, revision: true, revisionHours: 2 }
-                },
-                test: false
-            },
-            highEnergy: {
-                type: 'High-Energy Day',
-                wakeup: '04:00',
-                sleep: '22:00',
-                lectureHours: 7.5,
-                selfStudyHours: 8.5,
-                studyHours: 16,
-                phoneUsage: 0.25,
-                subjects: {
-                    physics: { hours: 2.5, mcqs: 180, revision: true, revisionHours: 2 },
-                    phychem: { hours: 2, mcqs: 170, revision: true, revisionHours: 2.5 },
-                    inorg: { hours: 1.5, mcqs: 150, revision: true, revisionHours: 1.5 },
-                    org: { hours: 2, mcqs: 190, revision: true, revisionHours: 2.5 },
-                    botany: { hours: 2, mcqs: 185, revision: true, revisionHours: 2 },
-                    zoology: { hours: 2.5, mcqs: 200, revision: true, revisionHours: 3 }
-                },
-                test: false
-            }
-        };
+        let clockInterval;
+        let currentTime = new Date();
 
-        // Generate day pattern (realistic variation)
-        function getKotaDayPattern(date) {
-            const day = date.getDate();
-            // Create realistic distribution: 70% typical, 20% low, 10% high
-            const mod = day % 10;
-            if (mod === 1 || mod === 6) return kotaPatterns.lowEnergy;
-            if (mod === 8) return kotaPatterns.highEnergy;
-            return kotaPatterns.typical;
+        // Update live clock
+        function updateClock() {
+            currentTime = new Date();
+            const hours = String(currentTime.getHours()).padStart(2, '0');
+            const minutes = String(currentTime.getMinutes()).padStart(2, '0');
+            const seconds = String(currentTime.getSeconds()).padStart(2, '0');
+            document.getElementById('liveClock').textContent = `${hours}:${minutes}:${seconds}`;
+            
+            renderKotaSchedule();
         }
 
-        function renderKotaCard() {
-            const date = new Date(document.getElementById('selectedDate').value);
-            const pattern = getKotaDayPattern(date);
-            
-            const badgeClass = pattern.type === 'Typical Day' ? 'typical-day' : 
-                               pattern.type === 'Low-Energy Day' ? 'low-energy' : 'high-energy';
+        function timeToMinutes(timeStr) {
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            return hours * 60 + minutes;
+        }
 
-            const html = `
-                <div class="section">
-                    <div class="section-title">Day Type <span class="day-type-badge ${badgeClass}">${pattern.type}</span></div>
-                </div>
+        function renderKotaSchedule() {
+            const selectedDate = new Date(document.getElementById('selectedDate').value);
+            const today = new Date();
+            
+            // Check if selected date is today
+            const isToday = selectedDate.toDateString() === today.toDateString();
+            
+            const currentMinutes = isToday ? (currentTime.getHours() * 60 + currentTime.getMinutes()) : (24 * 60); // If not today, treat as end of day
+            
+            let cumulativeLecture = 0;
+            let cumulativeSelfStudy = 0;
+            let cumulativeSubjects = {
+                physics: { hours: 0, mcqs: 0, revision: false, revisionHours: 0 },
+                phychem: { hours: 0, mcqs: 0, revision: false, revisionHours: 0 },
+                inorg: { hours: 0, mcqs: 0, revision: false, revisionHours: 0 },
+                org: { hours: 0, mcqs: 0, revision: false, revisionHours: 0 },
+                botany: { hours: 0, mcqs: 0, revision: false, revisionHours: 0 },
+                zoology: { hours: 0, mcqs: 0, revision: false, revisionHours: 0 }
+            };
+
+            let scheduleHTML = '';
+            let completedCount = 0;
+            
+            kotaSchedule.forEach((block, index) => {
+                const blockStart = timeToMinutes(block.time);
+                const blockEnd = timeToMinutes(block.endTime);
                 
-                <div class="section">
-                    <div class="section-title">Basic Metrics</div>
-                    <div class="readonly-value">Wake-up: ${pattern.wakeup}</div>
-                    <div class="readonly-value">Sleep: ${pattern.sleep}</div>
-                    <div class="readonly-value">Offline Coaching Lectures: ${pattern.lectureHours} hours</div>
-                    <div class="readonly-value">Self-Study: ${pattern.selfStudyHours} hours</div>
-                    <div class="readonly-value">Total Study: ${pattern.studyHours} hours</div>
-                    <div class="readonly-value">Phone Usage: ${pattern.phoneUsage} hours</div>
-                </div>
+                let status = 'pending';
+                if (currentMinutes >= blockEnd) {
+                    status = 'completed';
+                    completedCount++;
+                    cumulativeLecture += block.lectureHours;
+                    cumulativeSelfStudy += block.selfStudyHours;
+                    
+                    // Accumulate subjects
+                    Object.keys(block.subjects).forEach(subject => {
+                        cumulativeSubjects[subject].hours += block.subjects[subject].hours;
+                        cumulativeSubjects[subject].mcqs += block.subjects[subject].mcqs;
+                        cumulativeSubjects[subject].revisionHours += block.subjects[subject].revisionHours;
+                        if (block.subjects[subject].revision) cumulativeSubjects[subject].revision = true;
+                    });
+                } else if (currentMinutes >= blockStart && currentMinutes < blockEnd) {
+                    status = 'active';
+                }
 
-                <div class="section">
-                    <div class="section-title">Subject-wise Performance</div>
-                    <div class="subjects-grid">
-                        ${Object.entries(pattern.subjects).map(([key, data]) => {
-                            const names = {
-                                physics: 'Physics',
-                                phychem: 'Physical Chemistry',
-                                inorg: 'Inorganic Chemistry',
-                                org: 'Organic Chemistry',
-                                botany: 'Botany',
-                                zoology: 'Zoology'
-                            };
-                            return `
-                                <div class="subject-input">
-                                    <h4>${names[key]}</h4>
-                                    <div class="readonly-value">Hours: ${data.hours}</div>
-                                    <div class="readonly-value">MCQs: ${data.mcqs}</div>
-                                    <div class="readonly-value">Revision: ${data.revision ? `Yes (${data.revisionHours}h)` : 'No'}</div>
-                                </div>
-                            `;
-                        }).join('')}
+                const statusText = status === 'completed' ? 'DONE' : status === 'active' ? 'NOW' : 'UPCOMING';
+                const statusClass = `status-${status}`;
+
+                scheduleHTML += `
+                    <div class="schedule-block ${status}">
+                        <div class="schedule-status ${statusClass}">${statusText}</div>
+                        <div class="schedule-time">${block.time} - ${block.endTime}</div>
+                        <div class="schedule-title">${block.title}</div>
+                        <div class="schedule-details">
+                            ${block.type === 'lecture' ? `📚 Lecture: ${block.lectureHours}h` : ''}
+                            ${block.type === 'selfstudy' ? `📖 Self-Study: ${block.selfStudyHours}h` : ''}
+                            ${block.type === 'break' ? '☕ Break' : ''}
+                            ${block.type === 'routine' ? '🔄 Routine' : ''}
+                            ${block.type === 'sleep' ? '😴 Sleep' : ''}
+                        </div>
                     </div>
-                </div>
+                `;
+            });
 
-                <div class="section">
-                    <div class="readonly-value">Test Today: ${pattern.test ? 'Yes' : 'No'}</div>
-                </div>
-            `;
-            
-            document.getElementById('kota-content').innerHTML = html;
+            document.getElementById('kota-schedule').innerHTML = scheduleHTML;
+
+            // Update progress
+            const progressPercent = (completedCount / kotaSchedule.length) * 100;
+            document.getElementById('dayProgress').style.width = progressPercent + '%';
+            document.getElementById('progressText').textContent = `${completedCount}/${kotaSchedule.length} activities completed | ${cumulativeLecture}h lectures + ${cumulativeSelfStudy.toFixed(1)}h self-study = ${(cumulativeLecture + cumulativeSelfStudy).toFixed(1)}h total`;
+
+            // Store current stats for comparison
+            window.kotaCurrentStats = {
+                lectureHours: cumulativeLecture,
+                selfStudyHours: cumulativeSelfStudy,
+                totalHours: cumulativeLecture + cumulativeSelfStudy,
+                subjects: cumulativeSubjects
+            };
+
             generateComparison();
+        }
+
+        function updateDateDisplay() {
+            const selectedDate = new Date(document.getElementById('selectedDate').value);
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').textContent = selectedDate.toLocaleDateString('en-US', options);
         }
 
         function saveVarunLog() {
@@ -711,7 +797,7 @@
             logs[date] = log;
             localStorage.setItem('varunLogs', JSON.stringify(logs));
             
-            alert('Log saved successfully!');
+            alert('Progress saved successfully!');
             generateComparison();
         }
 
@@ -737,7 +823,6 @@
                 document.getElementById('varun-test').checked = log.test;
                 document.getElementById('varun-notes').value = log.notes || '';
             } else {
-                // Clear form
                 clearForm();
             }
             
@@ -763,50 +848,50 @@
         }
 
         function generateComparison() {
-            const date = new Date(document.getElementById('selectedDate').value);
-            const kotaPattern = getKotaDayPattern(date);
-            
+            if (!window.kotaCurrentStats) return;
+
             const logs = JSON.parse(localStorage.getItem('varunLogs') || '{}');
             const varunLog = logs[document.getElementById('selectedDate').value];
 
             if (!varunLog) {
-                document.getElementById('comparison-grid').innerHTML = '<p style="text-align:center;color:#7f8c8d;">Save your log to see comparison</p>';
+                document.getElementById('comparison-grid').innerHTML = '<p style="text-align:center;color:#7f8c8d;">Save your progress to see comparison</p>';
                 return;
             }
 
             const comparisons = [];
+            const kota = window.kotaCurrentStats;
 
             // Lecture hours
-            const lectureDiff = varunLog.lectureHours - kotaPattern.lectureHours;
+            const lectureDiff = varunLog.lectureHours - kota.lectureHours;
             comparisons.push({
-                label: 'Lecture Hours',
+                label: 'Lecture Hours (So Far)',
                 varun: varunLog.lectureHours,
-                kota: kotaPattern.lectureHours,
+                kota: kota.lectureHours,
                 diff: lectureDiff,
                 status: lectureDiff >= -1 ? 'ontrack' : lectureDiff >= -2 ? 'behind' : 'critical',
                 action: lectureDiff < -1 ? `Watch ${Math.abs(Math.ceil(lectureDiff))} more hours of lectures` : null
             });
 
             // Self-study hours
-            const selfStudyDiff = varunLog.selfStudyHours - kotaPattern.selfStudyHours;
+            const selfStudyDiff = varunLog.selfStudyHours - kota.selfStudyHours;
             comparisons.push({
-                label: 'Self-Study Hours',
+                label: 'Self-Study Hours (So Far)',
                 varun: varunLog.selfStudyHours,
-                kota: kotaPattern.selfStudyHours,
-                diff: selfStudyDiff,
+                kota: kota.selfStudyHours.toFixed(1),
+                diff: selfStudyDiff.toFixed(1),
                 status: selfStudyDiff >= -1 ? 'ontrack' : selfStudyDiff >= -2 ? 'behind' : 'critical',
-                action: selfStudyDiff < -1 ? `Add ${Math.abs(Math.ceil(selfStudyDiff))} hours of self-study tomorrow` : null
+                action: selfStudyDiff < -1 ? `Add ${Math.abs(Math.ceil(selfStudyDiff))} hours of self-study` : null
             });
 
             // Total study hours
-            const studyDiff = varunLog.studyHours - kotaPattern.studyHours;
+            const studyDiff = varunLog.studyHours - kota.totalHours;
             comparisons.push({
-                label: 'Total Study Hours',
+                label: 'Total Study Hours (So Far)',
                 varun: varunLog.studyHours,
-                kota: kotaPattern.studyHours,
-                diff: studyDiff,
+                kota: kota.totalHours.toFixed(1),
+                diff: studyDiff.toFixed(1),
                 status: studyDiff >= -1 ? 'ontrack' : studyDiff >= -2 ? 'behind' : 'critical',
-                action: studyDiff < -1 ? `Add ${Math.abs(Math.ceil(studyDiff))} total hours tomorrow` : null
+                action: studyDiff < -1 ? `Add ${Math.abs(Math.ceil(studyDiff))} total hours` : null
             });
 
             // Subject comparisons
@@ -820,14 +905,14 @@
             };
 
             Object.keys(subjectNames).forEach(key => {
-                const mcqDiff = varunLog.subjects[key].mcqs - kotaPattern.subjects[key].mcqs;
+                const mcqDiff = varunLog.subjects[key].mcqs - kota.subjects[key].mcqs;
                 comparisons.push({
-                    label: `${subjectNames[key]} MCQs`,
+                    label: `${subjectNames[key]} MCQs (So Far)`,
                     varun: varunLog.subjects[key].mcqs,
-                    kota: kotaPattern.subjects[key].mcqs,
+                    kota: kota.subjects[key].mcqs,
                     diff: mcqDiff,
                     status: mcqDiff >= -20 ? 'ontrack' : mcqDiff >= -50 ? 'behind' : 'critical',
-                    action: mcqDiff < -20 ? `Add ${Math.abs(mcqDiff)} MCQs tomorrow` : null
+                    action: mcqDiff < -20 ? `Add ${Math.abs(mcqDiff)} MCQs` : null
                 });
             });
 
@@ -854,7 +939,8 @@
 
         // Event listeners
         document.getElementById('selectedDate').addEventListener('change', () => {
-            renderKotaCard();
+            updateDateDisplay();
+            renderKotaSchedule();
             loadVarunLog();
         });
 
@@ -869,7 +955,10 @@
         }
 
         // Initialize
-        renderKotaCard();
+        document.getElementById('selectedDate').valueAsDate = new Date();
+        updateDateDisplay();
+        clockInterval = setInterval(updateClock, 1000);
+        updateClock();
         loadVarunLog();
     </script>
 </body>
